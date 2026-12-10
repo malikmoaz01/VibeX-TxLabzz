@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState, type ChangeEvent } from "react";
+import { Check, ImageUp, ScanLine, Trash2, X } from "lucide-react";
 
 const MAX_INPUT_BYTES = 20 * 1024 * 1024;
 const MAX_UPLOAD_BYTES = 5 * 1024 * 1024;
@@ -39,8 +40,8 @@ async function convertToJpeg(file: File, side: "front" | "back") {
 }
 
 async function prepareImage(file: File, side: "front" | "back") {
-  if (!file.type.startsWith("image/")) {
-    throw new Error("Choose a JPEG, PNG, WebP, or HEIC image.");
+  if (!["image/jpeg", "image/png"].includes(file.type)) {
+    throw new Error("Choose a JPG, JPEG, or PNG image.");
   }
   if (file.size > MAX_INPUT_BYTES) {
     throw new Error("The selected image must be 20MB or smaller.");
@@ -146,45 +147,57 @@ export function CnicImageField({ side, file, onChange, error }: CnicImageFieldPr
   const shownError = localError ?? error;
 
   return (
-    <fieldset className="rounded-xl border border-slate-200 bg-slate-50/50 p-3.5">
-      <legend className="px-1 text-sm font-semibold text-slate-800">
+    <fieldset className="min-w-0 rounded-2xl border border-[#E6E8DF] bg-[#F8FAFC] p-3.5 sm:p-4">
+      <legend className="px-1.5 text-[12px] font-semibold text-slate-800 print:hidden">
         {label} <span className="text-red-600" aria-hidden="true">*</span>
       </legend>
       <input
         ref={inputRef}
         type="file"
-        accept="image/jpeg,image/png,image/webp,image/heic,image/heif"
+        accept="image/jpeg,image/png"
+        capture="environment"
         className="sr-only"
         aria-label={`Upload ${label}`}
         onChange={handleFile}
       />
       {previewUrl ? (
         <div className="mt-2">
-          <div className="relative overflow-hidden rounded-lg border border-slate-200 bg-slate-200">
+          <div className="relative overflow-hidden rounded-xl border border-slate-200 bg-slate-100">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={previewUrl} alt={`${label} preview`} className="aspect-video w-full object-contain" />
-            <span className="absolute left-2 top-2 rounded bg-slate-900/80 px-2 py-1 text-[10px] font-semibold uppercase tracking-wide text-white">
+            <span className="absolute left-2 top-2 rounded-md bg-slate-950/90 px-2 py-1 text-[9px] font-semibold tracking-wide text-white">
               Ready to submit
             </span>
           </div>
-          <div className="mt-2.5 flex flex-wrap gap-2">
-            <button type="button" onClick={() => void openCamera()} className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50">
-              Retake with camera
+          <div className="mt-2.5 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
+            <button type="button" onClick={() => void openCamera()} className="flex items-center justify-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100">
+              <ScanLine className="h-3.5 w-3.5" strokeWidth={1.8} />
+              Retake
             </button>
-            <button type="button" onClick={openFilePicker} className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50">
-              Replace image
+            <button type="button" onClick={openFilePicker} className="flex items-center justify-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100">
+              <ImageUp className="h-3.5 w-3.5" strokeWidth={1.8} />
+              Replace
+            </button>
+            <button type="button" onClick={() => onChange(null)} className="flex items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold text-red-600 hover:bg-red-50">
+              <Trash2 className="h-3.5 w-3.5" strokeWidth={1.8} />
+              Remove
             </button>
           </div>
         </div>
       ) : (
-        <div className="mt-2 rounded-lg border border-dashed border-slate-300 bg-white px-4 py-6 text-center">
-          <p className="text-xs text-slate-500">Photograph the card straight on and make sure all corners are visible.</p>
+        <div className="mt-2 rounded-xl border border-dashed border-slate-300 bg-white px-3 py-5 text-center">
+          <span className="mx-auto flex h-9 w-9 items-center justify-center rounded-full bg-blue-50 text-blue-600">
+            <ImageUp className="h-4 w-4" strokeWidth={1.8} />
+          </span>
+          <p className="mt-2 text-[11px] leading-[1.65] text-slate-600">Place the card on a flat surface and keep all four corners visible.</p>
           <div className="mt-3 flex flex-wrap justify-center gap-2">
-            <button type="button" onClick={() => void openCamera()} className="rounded-lg bg-slate-900 px-3.5 py-2 text-xs font-semibold text-white hover:bg-slate-700">
-              Scan with camera
+            <button type="button" onClick={() => void openCamera()} className="flex items-center gap-1.5 rounded-lg bg-blue-600 px-3 py-2 text-[11px] font-semibold text-white hover:bg-blue-700">
+              <ScanLine className="h-3.5 w-3.5" strokeWidth={1.8} />
+              Camera
             </button>
-            <button type="button" onClick={openFilePicker} className="rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50">
-              Upload image
+            <button type="button" onClick={openFilePicker} className="flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-2 text-[11px] font-semibold text-slate-700 hover:bg-slate-100">
+              <ImageUp className="h-3.5 w-3.5" strokeWidth={1.8} />
+              Upload
             </button>
           </div>
         </div>
@@ -193,10 +206,12 @@ export function CnicImageField({ side, file, onChange, error }: CnicImageFieldPr
         <div className="mt-3 rounded-lg border border-slate-300 bg-slate-900 p-2">
           <video ref={videoRef} autoPlay playsInline muted className="aspect-video w-full rounded bg-black object-contain" />
           <div className="mt-2 flex gap-2">
-            <button type="button" onClick={() => void takePhoto()} className="flex-1 rounded-lg bg-blue-600 px-3 py-2 text-xs font-semibold text-white hover:bg-blue-700">
+            <button type="button" onClick={() => void takePhoto()} className="flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-blue-600 px-3 py-2 text-xs font-semibold text-white hover:bg-blue-700">
+              <Check className="h-3.5 w-3.5" strokeWidth={2} />
               Capture photo
             </button>
-            <button type="button" onClick={stopCamera} className="rounded-lg bg-white/10 px-3 py-2 text-xs font-semibold text-white hover:bg-white/20">
+            <button type="button" onClick={stopCamera} className="flex items-center gap-1 rounded-lg bg-white/10 px-3 py-2 text-xs font-semibold text-white hover:bg-white/20">
+              <X className="h-3.5 w-3.5" strokeWidth={2} />
               Cancel
             </button>
           </div>
@@ -204,7 +219,7 @@ export function CnicImageField({ side, file, onChange, error }: CnicImageFieldPr
       )}
       {cameraError && <p role="alert" className="mt-2 text-xs text-red-600">{cameraError}</p>}
       {shownError && <p role="alert" className="mt-2 text-xs text-red-600">{shownError}</p>}
-      <p className="mt-2 text-[11px] leading-relaxed text-slate-500">JPEG, PNG, or WebP. Each original image must be 5MB or smaller.</p>
+      <p className="mt-2 text-[10px] leading-relaxed text-slate-500">JPG, JPEG or PNG · Maximum 5MB · All corners visible</p>
     </fieldset>
   );
 }

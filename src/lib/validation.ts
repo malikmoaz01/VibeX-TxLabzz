@@ -42,12 +42,34 @@ export const registrationSchema = z
     password: z
       .string()
       .min(8, "Use at least 8 characters.")
-      .max(128, "Use 128 characters or fewer."),
+      .max(128, "Use 128 characters or fewer.")
+      .regex(/[a-z]/, "Include at least one lowercase letter.")
+      .regex(/[A-Z]/, "Include at least one uppercase letter.")
+      .regex(/\d/, "Include at least one number."),
   });
 
 export const loginSchema = z.object({
   email: z.string().trim().toLowerCase().pipe(z.email("Enter a valid email address.")),
   password: z.string().min(1, "Enter your password.").max(128),
+  rememberMe: z.boolean().optional().default(false),
+});
+
+export const registrationTermsSchema = z.object({
+  acceptedTerms: z.literal(true, "Accept the Terms & Conditions to continue."),
+});
+
+export const passwordResetRequestSchema = z.object({
+  email: z.string().trim().toLowerCase().pipe(z.email("Enter a valid email address.")),
+});
+
+export const adminPasswordResetSchema = z.object({
+  password: z
+    .string()
+    .min(8, "Use at least 8 characters.")
+    .max(128, "Use 128 characters or fewer.")
+    .regex(/[a-z]/, "Include at least one lowercase letter.")
+    .regex(/[A-Z]/, "Include at least one uppercase letter.")
+    .regex(/\d/, "Include at least one number."),
 });
 
 const userAdminBaseSchema = z.object({

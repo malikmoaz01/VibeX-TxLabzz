@@ -67,7 +67,15 @@ export async function PATCH(request: Request, ctx: RouteContext<"/api/admin/user
         data: update,
         select: updatedUserSelect,
       });
-      if (password) await db.session.deleteMany({ where: { userId: id } });
+      if (password) {
+        await Promise.all([
+          db.session.deleteMany({ where: { userId: id } }),
+          db.passwordResetRequest.updateMany({
+            where: { userId: id, status: "PENDING" },
+            data: { status: "COMPLETED", reviewedAt: new Date() },
+          }),
+        ]);
+      }
       return Response.json({ user });
     } catch (error) {
       if (isPrismaError(error, "P2002")) {

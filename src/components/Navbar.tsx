@@ -32,31 +32,13 @@ export function Navbar({ user }: NavbarProps) {
         <div className="flex items-center gap-3 sm:gap-6">
           <Link
             href={user ? (user.role === "ADMIN" ? "/admin" : "/portal") : "/"}
-            className="group flex items-center gap-2.5"
+            className="group flex items-center"
           >
-            <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-blue-600 text-white shadow-sm shadow-blue-600/25 transition-transform group-hover:scale-105">
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2.5"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                className="h-4.5 w-4.5"
-                aria-hidden="true"
-              >
-                <path d="M18 6 6 18" />
-                <path d="m6 6 12 12" />
-              </svg>
-            </span>
-            <div className="flex flex-col leading-none">
-              <span className="text-lg font-extrabold tracking-tight text-slate-900">
-                vibex
-              </span>
-              <span className="font-mono text-[9px] font-semibold tracking-[0.18em] text-slate-400 uppercase">
-                BY TXLABZ
-              </span>
-            </div>
+            <img
+              src="/vibex-logo.png"
+              alt="VibeX by TxLabz"
+              className="h-9 w-auto object-contain transition-transform group-hover:scale-[1.02]"
+            />
           </Link>
 
           {user && (
@@ -85,16 +67,19 @@ export function Navbar({ user }: NavbarProps) {
                   Admin Panel
                 </Link>
               )}
+              <Link
+                href="/my-place"
+                className={`rounded-xl px-3.5 py-1.5 text-sm font-medium transition-colors ${
+                  pathname.startsWith("/my-place")
+                    ? "bg-blue-50 text-blue-700"
+                    : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
+                }`}
+              >
+                My Place
+              </Link>
             </nav>
           )}
         </div>
-
-        {user && (
-          <nav aria-label="Mobile navigation" className="mx-auto flex h-11 max-w-6xl items-center gap-1 overflow-x-auto border-t border-slate-100 px-4 sm:hidden">
-            {user.role !== "ADMIN" && <Link href="/portal" className={`shrink-0 rounded-lg px-3 py-1.5 text-sm font-medium ${pathname.startsWith("/portal") ? "bg-blue-50 text-blue-700" : "text-slate-600"}`}>User Portal</Link>}
-            {user.role === "ADMIN" && <Link href="/admin" className={`shrink-0 rounded-lg px-3 py-1.5 text-sm font-medium ${pathname.startsWith("/admin") ? "bg-blue-50 text-blue-700" : "text-slate-600"}`}>Admin Panel</Link>}
-          </nav>
-        )}
 
         <div className="flex items-center gap-3">
           {user ? (
@@ -111,22 +96,30 @@ export function Navbar({ user }: NavbarProps) {
                 type="button"
                 onClick={handleLogout}
                 disabled={signingOut}
-                className="rounded-xl border border-slate-200 bg-white px-3.5 py-1.5 text-sm font-medium text-slate-700 transition-colors hover:border-slate-300 hover:bg-slate-50 disabled:opacity-50"
+                className="rounded-xl border border-slate-200 bg-white px-3.5 py-1.5 text-sm font-medium text-slate-700 transition-all duration-150 hover:border-slate-300 hover:bg-slate-50 active:scale-[0.98] disabled:opacity-50"
               >
                 {signingOut ? "Signing out..." : "Sign Out"}
               </button>
             </>
           ) : (
             <div className="flex items-center gap-2">
+              {!pathname.startsWith("/my-place") && (
+                <Link
+                  href="/my-place"
+                  className="rounded-xl px-3.5 py-2 text-sm font-medium text-slate-600 transition-all duration-150 hover:bg-slate-100/80 hover:text-slate-900 active:scale-[0.98]"
+                >
+                  My Place
+                </Link>
+              )}
               <Link
                 href="/login"
-                className="rounded-xl px-3.5 py-2 text-sm font-medium text-slate-600 transition-colors hover:bg-slate-50 hover:text-slate-900"
+                className="rounded-xl px-3.5 py-2 text-sm font-medium text-slate-600 transition-all duration-150 hover:bg-slate-100/80 hover:text-slate-900 active:scale-[0.98]"
               >
                 Sign In
               </Link>
               <Link
                 href="/register"
-                className="inline-flex items-center gap-1.5 rounded-xl bg-blue-600 px-4 py-2 text-sm font-semibold text-white shadow-sm shadow-blue-600/20 transition-colors hover:bg-blue-700"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-blue-600 px-4 py-2 text-sm font-semibold text-white shadow-sm shadow-blue-600/20 transition-all duration-150 hover:bg-blue-700 active:scale-[0.98]"
               >
                 Register <span aria-hidden="true">→</span>
               </Link>
@@ -134,6 +127,14 @@ export function Navbar({ user }: NavbarProps) {
           )}
         </div>
       </div>
+
+      {user && (
+        <nav aria-label="Mobile navigation" className="mx-auto flex h-11 max-w-6xl items-center gap-1 overflow-x-auto border-t border-slate-100 px-4 sm:hidden">
+          {user.role !== "ADMIN" && <Link href="/portal" className={`shrink-0 rounded-lg px-3 py-1.5 text-sm font-medium transition-colors ${pathname.startsWith("/portal") ? "bg-blue-50 text-blue-700" : "text-slate-600"}`}>User Portal</Link>}
+          {user.role === "ADMIN" && <Link href="/admin" className={`shrink-0 rounded-lg px-3 py-1.5 text-sm font-medium transition-colors ${pathname.startsWith("/admin") ? "bg-blue-50 text-blue-700" : "text-slate-600"}`}>Admin Panel</Link>}
+          <Link href="/my-place" className={`shrink-0 rounded-lg px-3 py-1.5 text-sm font-medium transition-colors ${pathname.startsWith("/my-place") ? "bg-blue-50 text-blue-700" : "text-slate-600"}`}>My Place</Link>
+        </nav>
+      )}
     </header>
   );
 }

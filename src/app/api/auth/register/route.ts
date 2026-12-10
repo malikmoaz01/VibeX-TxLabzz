@@ -2,7 +2,7 @@ import { hashPassword } from "@/lib/password";
 import { createSession } from "@/lib/auth";
 import { apiError, isPrismaError } from "@/lib/api";
 import { db } from "@/lib/db";
-import { registrationSchema, validationError } from "@/lib/validation";
+import { registrationSchema, registrationTermsSchema, validationError } from "@/lib/validation";
 import { ApiError } from "@/lib/auth";
 import { MAX_CNIC_REQUEST_BYTES, getCnicImageFiles, readCnicImageFile } from "@/lib/cnic-image";
 import { buildCnicImageReference, deleteCnicImage, storeCnicImage } from "@/lib/document-storage";
@@ -30,6 +30,11 @@ export async function POST(request: Request) {
     const result = registrationSchema.safeParse(registration);
     if (!result.success) {
       return Response.json(validationError(result.error), { status: 400 });
+    }
+
+    const terms = registrationTermsSchema.safeParse(registration);
+    if (!terms.success) {
+      return Response.json(validationError(terms.error), { status: 400 });
     }
 
     const images = getCnicImageFiles(form);
@@ -78,6 +83,14 @@ export async function POST(request: Request) {
         deleteCnicImage(imageReferences.back),
       ]);
       throw error;
+    }
+
+    const storedImages = await db.user.findUniqueOrThrow({
+      where: { id: user.id },
+      select: { cnicFrontImage: true, cnicBackImage: true },
+    });
+    if (!storedImages.cnicFrontImage || !storedImages.cnicBackImage) {
+      throw new ApiError(500, "Your identity documents could not be verified.");
     }
 
     await createSession(user.id);

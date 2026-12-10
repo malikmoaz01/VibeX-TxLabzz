@@ -31,6 +31,9 @@ export function cnicImageContentType(bytes: Uint8Array): "image/jpeg" | "image/p
 
 export async function readCnicImageFile(file: File) {
   if (file.size === 0) throw new ApiError(400, "The CNIC image is empty.");
+  if (file.size < 256) {
+    throw new ApiError(400, "The CNIC image appears to be damaged or incomplete. Choose another image.");
+  }
   if (file.size > MAX_CNIC_IMAGE_BYTES) {
     throw new ApiError(413, "Each CNIC image must be 5MB or smaller.");
   }
@@ -38,7 +41,7 @@ export async function readCnicImageFile(file: File) {
   if (!cnicImageContentType(bytes)) {
     throw new ApiError(
       415,
-      "CNIC images must be valid JPEG, PNG, or WebP files.",
+      "CNIC images must be valid JPG, JPEG, or PNG files.",
     );
   }
   return {

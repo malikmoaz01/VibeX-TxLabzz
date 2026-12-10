@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { Navbar } from "@/components/Navbar";
 import { AdminServicesSection } from "@/components/admin/AdminServicesSection";
 import { AdminUsersSection } from "@/components/admin/AdminUsersSection";
+import { AdminPasswordResetQueue } from "@/components/admin/AdminPasswordResetQueue";
 import type { PortalUser, ServiceSummary } from "@/types/portal";
 
 type AdminTab = "users" | "services";
@@ -111,6 +112,7 @@ export default function AdminPage() {
             <button type="button" onClick={retryLoading} className="mt-2 font-semibold underline underline-offset-2">Try again</button>
           </div>
         )}
+        {!loading && adminTab === "users" && <div className="mb-6"><AdminPasswordResetQueue /></div>}
         <p className="mb-5 text-xs text-slate-500 lg:hidden">Choose a member from the list below to view their details.</p>
         {loading ? (
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">

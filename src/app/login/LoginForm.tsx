@@ -3,60 +3,103 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
+import { ArrowRight, Eye, EyeOff, LoaderCircle, LockKeyhole, Mail } from "lucide-react";
+
+type LoginResponse = {
+  error?: string;
+  message?: string;
+  role?: "ADMIN" | "USER";
+};
 
 export function LoginForm() {
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [rememberMe, setRememberMe] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [fieldErrors, setFieldErrors] = useState<{ email?: string; password?: string }>({});
+  const [signedIn, setSignedIn] = useState(false);
   const [submitting, setSubmitting] = useState(false);
 
   async function handleSubmit(event: FormEvent) {
     event.preventDefault();
     setError(null);
+    const nextErrors = {
+      email: /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()) ? undefined : "Enter a valid email address.",
+      password: password ? undefined : "Enter your password.",
+    };
+    if (nextErrors.email || nextErrors.password) {
+      setFieldErrors(nextErrors);
+      return;
+    }
+    setFieldErrors({});
     setSubmitting(true);
     try {
       const response = await fetch("/api/auth/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, password }),
+        body: JSON.stringify({ email, password, rememberMe }),
       });
-      const data = (await response.json()) as { error?: string; message?: string; role?: "ADMIN" | "USER" };
+      const data = (await response.json()) as LoginResponse;
       if (!response.ok) {
         setError(data.error || data.message || "Unable to sign in.");
         return;
       }
+      setSignedIn(true);
       router.push(data.role === "ADMIN" ? "/admin" : "/portal");
       router.refresh();
     } catch {
-      setError("Network error. Please try again.");
+      setError("We could not connect to VibeX. Check your connection and try again.");
     } finally {
       setSubmitting(false);
     }
   }
 
   return (
-    <div className="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-sm sm:p-8">
-      <div className="mb-6">
-        <span className="inline-flex items-center rounded-md border border-indigo-200/80 bg-indigo-50/80 px-2.5 py-0.5 font-mono text-[10px] font-semibold tracking-[0.14em] text-indigo-700 uppercase">
-          Member Access
-        </span>
-        <h1 className="mt-3 text-2xl font-bold tracking-tight text-slate-900">Sign in to VibeX</h1>
-        <p className="mt-1 text-sm text-slate-500">Access your assigned services or manage workspace members.</p>
+    <form onSubmit={handleSubmit} className="space-y-5" noValidate>
+      {error && (
+        <div role="alert" className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm leading-6 text-red-700">
+          {error}
+        </div>
+      )}
+      <div>
+        <label htmlFor="login-email" className="mb-2 block text-[13px] font-semibold text-slate-800">Email Address</label>
+        <div className="relative">
+          <Mail aria-hidden="true" className="pointer-events-none absolute top-1/2 left-3.5 h-[17px] w-[17px] -translate-y-1/2 text-slate-400" strokeWidth={1.8} />
+          <input id="login-email" name="email" type="email" autoComplete="email" inputMode="email" required value={email} onChange={(event) => { setEmail(event.target.value); setFieldErrors((current) => ({ ...current, email: undefined })); }} aria-invalid={Boolean(fieldErrors.email)} aria-describedby={fieldErrors.email ? "login-email-error" : undefined} placeholder="you@company.com" className="h-12 w-full rounded-xl border border-slate-300 bg-white pr-4 pl-11 text-[15px] text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-blue-600 focus:ring-4 focus:ring-blue-600/10" />
+        </div>
+        {fieldErrors.email && <p id="login-email-error" role="alert" className="mt-1.5 text-[11px] font-medium text-red-600">{fieldErrors.email}</p>}
       </div>
-      {error && <div role="alert" className="mb-5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</div>}
-      <form onSubmit={handleSubmit} className="space-y-4">
-        <div>
-          <label htmlFor="email" className="mb-1.5 block text-sm font-medium text-slate-700">Email Address</label>
-          <input id="email" type="email" autoComplete="email" required value={email} onChange={(event) => setEmail(event.target.value)} placeholder="you@example.com" className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none transition focus:border-blue-600 focus:ring-2 focus:ring-blue-600/15" />
+      <div>
+        <label htmlFor="login-password" className="mb-2 block text-[13px] font-semibold text-slate-800">Password</label>
+        <div className="relative">
+          <LockKeyhole aria-hidden="true" className="pointer-events-none absolute top-1/2 left-3.5 h-[17px] w-[17px] -translate-y-1/2 text-slate-400" strokeWidth={1.8} />
+          <input id="login-password" name="password" type={showPassword ? "text" : "password"} autoComplete="current-password" required value={password} onChange={(event) => { setPassword(event.target.value); setFieldErrors((current) => ({ ...current, password: undefined })); }} aria-invalid={Boolean(fieldErrors.password)} aria-describedby={fieldErrors.password ? "login-password-error" : undefined} placeholder="Enter your password" className="h-12 w-full rounded-xl border border-slate-300 bg-white pr-12 pl-11 text-[15px] text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-blue-600 focus:ring-4 focus:ring-blue-600/10" />
+          <button type="button" onClick={() => setShowPassword((visible) => !visible)} className="absolute top-1/2 right-2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-lg text-slate-500 transition hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600" aria-label={showPassword ? "Hide password" : "Show password"} aria-pressed={showPassword}>
+            {showPassword ? <EyeOff className="h-[17px] w-[17px]" strokeWidth={1.8} /> : <Eye className="h-[17px] w-[17px]" strokeWidth={1.8} />}
+          </button>
         </div>
-        <div>
-          <label htmlFor="password" className="mb-1.5 block text-sm font-medium text-slate-700">Password</label>
-          <input id="password" type="password" autoComplete="current-password" required value={password} onChange={(event) => setPassword(event.target.value)} placeholder="••••••••" className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none transition focus:border-blue-600 focus:ring-2 focus:ring-blue-600/15" />
-        </div>
-        <button type="submit" disabled={submitting} className="mt-2 w-full rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm shadow-blue-600/20 transition-colors hover:bg-blue-700 disabled:opacity-50">{submitting ? "Signing in..." : "Sign In"}</button>
-      </form>
-      <p className="mt-6 text-center text-sm text-slate-500">New to VibeX? <Link href="/register" className="font-semibold text-blue-600 underline-offset-4 hover:underline">Create an account</Link></p>
-    </div>
+        {fieldErrors.password && <p id="login-password-error" role="alert" className="mt-1.5 text-[11px] font-medium text-red-600">{fieldErrors.password}</p>}
+      </div>
+      <div className="flex items-center justify-between gap-3">
+        <label className="flex cursor-pointer items-center gap-2.5 text-[13px] text-slate-600">
+          <input type="checkbox" checked={rememberMe} onChange={(event) => setRememberMe(event.target.checked)} className="h-4 w-4 rounded border-slate-300 accent-blue-600" />
+          Remember me
+        </label>
+        <Link href="/forgot-password" className="text-[13px] font-semibold text-blue-600 underline-offset-4 transition hover:text-blue-700 hover:underline">Forgot password?</Link>
+      </div>
+      <button type="submit" disabled={submitting} className="group flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 text-[14px] font-semibold text-white shadow-[0_10px_24px_-12px_rgba(37,99,235,.8)] transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60">
+        {submitting ? <LoaderCircle aria-hidden="true" className="h-4 w-4 animate-spin" /> : null}
+        {submitting ? "Signing in..." : signedIn ? "Signed in. Opening workspace..." : "Sign In"}
+        {!submitting && !signedIn && <ArrowRight aria-hidden="true" className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />}
+      </button>
+      <p className="text-center text-[13px] text-slate-600">
+        Don&apos;t have an account?{" "}
+        <Link href="/register" className="font-semibold text-blue-600 underline-offset-4 hover:text-blue-700 hover:underline">
+          Register
+        </Link>
+      </p>
+    </form>
   );
 }

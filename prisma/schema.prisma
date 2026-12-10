@@ -33,8 +33,21 @@ model User {
   updatedAt           DateTime            @updatedAt
   sessions            Session[]
   serviceAssignments  UserService[]
+  passwordResetRequests PasswordResetRequest[]
 
   @@index([firstName, lastName])
+}
+
+model PasswordResetRequest {
+  id          String   @id @default(cuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  status      String   @default("PENDING")
+  requestedAt DateTime @default(now())
+  reviewedAt  DateTime?
+
+  @@index([status, requestedAt])
+  @@index([userId, status])
 }
 
 model Session {

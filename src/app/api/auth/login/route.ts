@@ -22,7 +22,7 @@ export async function POST(request: Request) {
       throw new ApiError(401, "Email or password is incorrect.");
     }
 
-    await createSession(user.id);
+    await createSession(user.id, result.data.rememberMe);
     return Response.json({ ok: true, role: user.role });
   } catch (error) {
     return apiError(error);
